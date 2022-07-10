@@ -1,5 +1,4 @@
-
-   #Transaccion habilitada 
+# @Transaction habilitada
 
 Vemos en la imagen que no se crea la fila si hubo una inconsistencia ya que @Transactional empezo a funcionar 
 ![image](https://user-images.githubusercontent.com/86896491/178160323-cf3f99d7-f024-40d9-b158-ee74f290d9e5.png)
@@ -30,3 +29,21 @@ Tanto la tabla payment info con pasanger info
 ```
 
 Endpoint http://localhost:8080/bookflighticket
+
+
+### Observaciones
+Tambien vemos en el logs de spring boot que no se crea las filas en la tabla con el transaction habilitado 
+```
+Hibernate: select next_val as id_val from hibernate_sequence for update
+Hibernate: update hibernate_sequence set next_val= ? where next_val=?
+2022-07-10 15:57:36.839 ERROR 77520 --- [nio-8080-exec-2] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested exception is com.example.transaction.exception.InsuficcienAmountExcepcion: insufficient fund...!] with root cause
+
+```
+
+Mientras que sin la anotacion @Transactional nos genera el siguiente logs
+
+```
+Hibernate: insert into passanger_info (arrival_time, destination, email, fare, name, pickupitem, source, traveldate, id) values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+2022-07-10 15:35:41.440 ERROR 69813 --- [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested exception is com.example.transaction.exception.InsuficcienAmountExcepcion: insufficient fund...!] with root cause
+
+```
